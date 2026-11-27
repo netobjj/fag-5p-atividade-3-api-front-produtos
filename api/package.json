@@ -4,7 +4,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "db": "json-server --watch db.json --port 3001",
+    "db": "json-server --watch data/db.json --port 3001",
     "server": "node --watch server.js",
     "dev": "concurrently -n db,api \"npm run db\" \"npm run server\""
   },

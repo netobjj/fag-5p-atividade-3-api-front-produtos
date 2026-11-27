@@ -1,6 +1,6 @@
 # CRUD de Produtos
 
-- `api/` — backend Express (porta 3000). Os dados ficam em `api/db.json`, servido pelo JSON Server (porta 3001).
+- `api/` — backend Express (porta 3000). Organizado em camadas: `routes/` → `controllers/` → `services/` → `data/`. Os dados ficam em `api/data/db.json`, servido pelo JSON Server (porta 3001).
 - `frontend/` — interface em React + Vite
 
 ## Como rodar
