@@ -1,19 +1,20 @@
 // Camada de controller: recebe as requisições HTTP, chama o service
 // e devolve a resposta com o status adequado.
 const produtosService = require("../services/produtosService");
+const { ValidacaoError } = produtosService;
 
-async function listar(req, res) {
+function listar(req, res) {
   try {
-    const produtos = await produtosService.listar();
+    const produtos = produtosService.listar();
     res.status(200).json(produtos);
   } catch (erro) {
     res.status(500).json({ erro: "Não foi possível listar os produtos." });
   }
 }
 
-async function buscarPorId(req, res) {
+function buscarPorId(req, res) {
   try {
-    const produto = await produtosService.buscarPorId(req.params.id);
+    const produto = produtosService.buscarPorId(req.params.id);
 
     if (!produto) {
       return res.status(404).json({ erro: "Produto não encontrado." });
@@ -25,32 +26,21 @@ async function buscarPorId(req, res) {
   }
 }
 
-async function criar(req, res) {
-  const { nome, preco } = req.body ?? {};
-  const erro = produtosService.validarProduto(nome, preco);
-
-  if (erro) {
-    return res.status(400).json({ erro });
-  }
-
+function criar(req, res) {
   try {
-    const novoProduto = await produtosService.criar({ nome, preco });
+    const novoProduto = produtosService.criar(req.body);
     res.status(201).json(novoProduto);
   } catch (erro) {
+    if (erro instanceof ValidacaoError) {
+      return res.status(400).json({ erro: erro.message });
+    }
     res.status(500).json({ erro: "Não foi possível cadastrar o produto." });
   }
 }
 
-async function atualizar(req, res) {
-  const { nome, preco } = req.body ?? {};
-  const erro = produtosService.validarProduto(nome, preco);
-
-  if (erro) {
-    return res.status(400).json({ erro });
-  }
-
+function atualizar(req, res) {
   try {
-    const produtoAtualizado = await produtosService.atualizar(req.params.id, { nome, preco });
+    const produtoAtualizado = produtosService.atualizar(req.params.id, req.body);
 
     if (!produtoAtualizado) {
       return res.status(404).json({ erro: "Produto não encontrado." });
@@ -58,13 +48,16 @@ async function atualizar(req, res) {
 
     res.status(200).json(produtoAtualizado);
   } catch (erro) {
+    if (erro instanceof ValidacaoError) {
+      return res.status(400).json({ erro: erro.message });
+    }
     res.status(500).json({ erro: "Não foi possível atualizar o produto." });
   }
 }
 
-async function excluir(req, res) {
+function excluir(req, res) {
   try {
-    const excluido = await produtosService.excluir(req.params.id);
+    const excluido = produtosService.excluir(req.params.id);
 
     if (!excluido) {
       return res.status(404).json({ erro: "Produto não encontrado." });
